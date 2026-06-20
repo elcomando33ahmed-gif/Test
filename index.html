@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>كلية الألسن - جامعة كفر الشيخ | اختبار اللغة الإسبانية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0c0c0e;
+    --panel:#16161a;
+    --panel-2:#1e1e23;
+    --line:rgba(245,245,240,0.10);
+    --line-soft:rgba(245,245,240,0.06);
+    --paper:#f5f3ee;
+    --paper-dim:#bdbab2;
+    --red:#c41e2a;
+    --red-bright:#e8333f;
+    --red-dim:#7a1219;
+    --gold:#c9a227;
+    --green:#3f9b5e;
+    --shadow-deep: 0 30px 60px -20px rgba(0,0,0,0.7);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 1200px 600px at 50% -10%, rgba(196,30,42,0.16), transparent 60%),
+      radial-gradient(ellipse 900px 500px at 100% 110%, rgba(196,30,42,0.08), transparent 60%),
+      var(--ink);
+    color:var(--paper);
+    font-family:'Cairo', sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+  ::selection{background:var(--red); color:#fff;}
+
+  /* ===== Watermark texture ===== */
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:0; opacity:0.035; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ===================== GATE (password) ===================== */
+  #gate{
+    position:fixed; inset:0; z-index:50;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--ink);
+    padding:24px;
+  }
+  .gate-card{
+    position:relative;
+    width:100%; max-width:420px;
+    background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:42px 32px 34px;
+    text-align:center;
+    box-shadow:var(--shadow-deep);
+  }
+  .gate-card::before{
+    content:"";
+    position:absolute; inset:0; border-radius:18px; padding:1px;
+    background:linear-gradient(135deg, rgba(196,30,42,0.5), transparent 40%, transparent 60%, rgba(201,162,39,0.35));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude;
+    pointer-events:none;
+  }
+  .gate-seal{
+    width:64px; height:64px; margin:0 auto 18px;
+    border:2px solid var(--red-bright);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px;
+    color:var(--red-bright);
+    box-shadow:0 0 0 4px rgba(196,30,42,0.12), 0 0 30px rgba(196,30,42,0.25);
+  }
+  .gate-eyebrow{
+    font-size:12px; letter-spacing:.18em; color:var(--gold); font-weight:700;
+    text-transform:uppercase;
+  }
+  .gate-card h1{
+    font-size:21px; margin:8px 0 2px; font-weight:800; color:var(--paper);
+  }
+  .gate-card p.sub{
+    color:var(--paper-dim); font-size:13.5px; margin:0 0 26px;
+  }
+  .gate-input-wrap{
+    position:relative; margin-bottom:14px;
+  }
+  #gate-pass{
+    width:100%; padding:15px 16px; border-radius:10px;
+    background:rgba(0,0,0,0.35); border:1.5px solid var(--line);
+    color:var(--paper); font-size:18px; text-align:center; letter-spacing:.3em;
+    font-family:'JetBrains Mono', monospace; font-weight:700;
+    outline:none; transition:border-color .2s, box-shadow .2s;
+  }
+  #gate-pass:focus{ border-color:var(--red-bright); box-shadow:0 0 0 4px rgba(196,30,42,0.15); }
+  #gate-pass::placeholder{ color:#5a5a60; letter-spacing:normal; font-size:14px; }
+  .gate-btn{
+    width:100%; padding:14px; border:none; border-radius:10px; cursor:pointer;
+    background:linear-gradient(180deg, var(--red-bright), var(--red));
+    color:#fff; font-family:'Cairo'; font-weight:800; font-size:15.5px;
+    box-shadow:0 10px 24px -8px rgba(196,30,42,0.55);
+    transition:transform .15s, box-shadow .15s;
+  }
+  .gate-btn:hover{ transform:translateY(-2px); box-shadow:0 14px 28px -8px rgba(196,30,42,0.65); }
+  .gate-btn:active{ transform:translateY(0); }
+  .gate-error{
+    color:var(--red-bright); font-size:13px; height:18px; margin-top:12px; font-weight:600;
+    opacity:0; transition:opacity .2s;
+  }
+  .gate-error.show{ opacity:1; }
+  .shake{ animation:shake .4s; }
+  @keyframes shake{
+    10%,90%{transform:translateX(-1px);} 20%,80%{transform:translateX(2px);}
+    30%,50%,70%{transform:translateX(-4px);} 40%,60%{transform:translateX(4px);}
+  }
+
+  /* ===================== APP SHELL ===================== */
+  #app{ display:none; position:relative; z-index:1; min-height:100vh; }
+  #app.show{ display:block; }
+
+  header.top{
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(22,22,26,0.9), rgba(22,22,26,0.5));
+    backdrop-filter:blur(10px);
+    padding:26px 20px 22px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  header.top::after{
+    content:""; position:absolute; left:0; right:0; bottom:0; height:3px;
+    background:repeating-linear-gradient(90deg, var(--red) 0 18px, transparent 18px 26px);
+    opacity:.55;
+  }
+  .top-eyebrow{
+    font-size:11.5px; letter-spacing:.22em; color:var(--gold); font-weight:700; text-transform:uppercase;
+  }
+  header.top h1{
+    font-size:clamp(20px,4vw,28px); margin:6px 0 4px; font-weight:900; color:var(--paper);
+  }
+  header.top .notice{
+    color:var(--paper-dim); font-size:13.5px; margin:0 0 14px;
+  }
+  header.top .instructor{
+    display:inline-flex; align-items:center; gap:8px;
+    border:1px solid var(--line); background:rgba(0,0,0,0.25);
+    padding:8px 18px; border-radius:999px; font-size:13.5px; color:var(--paper);
+    font-family:'JetBrains Mono', monospace; letter-spacing:.02em;
+  }
+  header.top .instructor .dot{ width:7px; height:7px; border-radius:50%; background:var(--red-bright); box-shadow:0 0 8px var(--red-bright); }
+
+  main{ max-width:760px; margin:0 auto; padding:34px 18px 70px; }
+
+  /* ===== Two choice cards ===== */
+  .menu{
+    display:grid; grid-template-columns:1fr 1fr; gap:16px;
+  }
+  @media (max-width:560px){ .menu{ grid-template-columns:1fr; } }
+
+  .choice{
+    background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:26px 20px;
+    cursor:pointer;
+    text-align:right;
+    position:relative;
+    overflow:hidden;
+    transition:transform .18s, border-color .18s, box-shadow .18s;
+  }
+  .choice:hover{ transform:translateY(-4px); border-color:rgba(196,30,42,0.45); box-shadow:0 18px 34px -16px rgba(196,30,42,0.4); }
+  .choice .icon{
+    width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    font-size:21px; margin-bottom:14px;
+  }
+  .choice.review .icon{ background:rgba(201,162,39,0.14); color:var(--gold); border:1px solid rgba(201,162,39,0.3); }
+  .choice.exam .icon{ background:rgba(196,30,42,0.14); color:var(--red-bright); border:1px solid rgba(196,30,42,0.35); }
+  .choice h3{ margin:0 0 6px; font-size:17.5px; font-weight:800; color:var(--paper); }
+  .choice p{ margin:0; font-size:13px; color:var(--paper-dim); line-height:1.6; }
+  .choice .arrow{ position:absolute; left:18px; top:18px; font-size:18px; color:var(--paper-dim); }
+  .choice.locked{ opacity:.4; cursor:not-allowed; filter:grayscale(.6); }
+  .choice.locked:hover{ transform:none; box-shadow:none; border-color:var(--line); }
+  .choice .tag{
+    position:absolute; top:14px; left:14px; font-size:10.5px; font-weight:800;
+    padding:4px 9px; border-radius:999px; letter-spacing:.05em;
+  }
+  .choice.exam .tag{ background:rgba(196,30,42,0.18); color:var(--red-bright); border:1px solid rgba(196,30,42,0.4); }
+
+  .locked-msg{
+    margin-top:16px; text-align:center; font-size:13px; color:var(--red-bright);
+    background:rgba(196,30,42,0.08); border:1px solid rgba(196,30,42,0.25);
+    border-radius:10px; padding:12px; display:none;
+  }
+  .locked-msg.show{ display:block; }
+
+  /* ===================== REVIEW PANEL ===================== */
+  .panel{ display:none; }
+  .panel.show{ display:block; animation:fadeUp .35s ease; }
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;
+  }
+  .panel-head h2{ font-size:19px; margin:0; font-weight:800; }
+  .back-btn{
+    background:none; border:1px solid var(--line); color:var(--paper-dim);
+    padding:8px 14px; border-radius:8px; cursor:pointer; font-family:'Cairo'; font-size:13px;
+    transition:border-color .15s, color .15s;
+  }
+  .back-btn:hover{ border-color:var(--red-bright); color:var(--paper); }
+
+  .vocab-list{ display:flex; flex-direction:column; gap:10px; }
+  .vocab-card{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px;
+    transition:border-color .15s, transform .15s;
+  }
+  .vocab-card:hover{ border-color:rgba(201,162,39,0.4); transform:translateX(-2px); }
+  .vocab-es{
+    font-family:'JetBrains Mono', monospace; font-weight:700; font-size:16px; color:var(--paper);
+    direction:ltr; text-align:left;
+  }
+  .vocab-divider{ color:var(--red-bright); font-size:16px; padding:0 12px; opacity:.7; }
+  .vocab-ar{ font-size:16px; font-weight:700; color:var(--gold); }
+  .vocab-row{ display:flex; align-items:center; flex:1; }
+
+  /* ===================== EXAM ===================== */
+  .exam-bar{
+    position:sticky; top:0; z-index:10;
+    display:flex; align-items:center; justify-content:space-between;
+    background:rgba(12,12,14,0.92); backdrop-filter:blur(8px);
+    border:1px solid var(--line); border-radius:14px;
+    padding:14px 18px; margin-bottom:22px;
+  }
+  .exam-progress-label{ font-size:12.5px; color:var(--paper-dim); }
+  .exam-progress-num{ color:var(--paper); font-weight:800; font-family:'JetBrains Mono'; }
+  .timer{
+    display:flex; align-items:center; gap:9px;
+    font-family:'JetBrains Mono', monospace; font-weight:700; font-size:19px;
+    padding:8px 16px; border-radius:999px;
+    background:rgba(196,30,42,0.12); border:1px solid rgba(196,30,42,0.35); color:var(--red-bright);
+  }
+  .timer .pulse{ width:9px; height:9px; border-radius:50%; background:var(--red-bright); animation:pulse 1.4s infinite; }
+  .timer.warn{ background:rgba(196,30,42,0.28); }
+  @keyframes pulse{
+    0%{ box-shadow:0 0 0 0 rgba(232,51,63,0.6); }
+    70%{ box-shadow:0 0 0 9px rgba(232,51,63,0); }
+    100%{ box-shadow:0 0 0 0 rgba(232,51,63,0); }
+  }
+
+  .q-card{
+    background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    border:1px solid var(--line); border-radius:16px;
+    padding:24px 22px; margin-bottom:16px;
+  }
+  .q-head{ display:flex; gap:12px; align-items:flex-start; margin-bottom:16px; }
+  .q-num{
+    flex-shrink:0; width:30px; height:30px; border-radius:8px;
+    background:rgba(196,30,42,0.14); border:1px solid rgba(196,30,42,0.35); color:var(--red-bright);
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px;
+    font-family:'JetBrains Mono';
+  }
+  .q-text{
+    font-family:'JetBrains Mono', monospace; font-size:16.5px; font-weight:600; color:var(--paper);
+    direction:ltr; text-align:left; line-height:1.6; padding-top:4px;
+  }
+  .options{ display:flex; flex-direction:column; gap:9px; }
+  .opt{
+    display:flex; align-items:center; gap:12px;
+    background:rgba(0,0,0,0.22); border:1.5px solid var(--line); border-radius:10px;
+    padding:12px 14px; cursor:pointer; transition:border-color .15s, background .15s;
+  }
+  .opt:hover{ border-color:rgba(245,245,240,0.25); }
+  .opt.selected{ border-color:var(--red-bright); background:rgba(196,30,42,0.1); }
+  .opt input{ accent-color:var(--red-bright); width:17px; height:17px; flex-shrink:0; }
+  .opt .opt-letter{
+    font-family:'JetBrains Mono'; font-weight:700; color:var(--gold); font-size:13px; width:18px;
+  }
+  .opt .opt-text{ font-family:'JetBrains Mono', monospace; font-size:14.5px; color:var(--paper); direction:ltr; }
+
+  .submit-zone{ margin-top:26px; text-align:center; }
+  .submit-btn{
+    padding:15px 46px; border:none; border-radius:12px; cursor:pointer;
+    background:linear-gradient(180deg, var(--red-bright), var(--red));
+    color:#fff; font-family:'Cairo'; font-weight:800; font-size:16px;
+    box-shadow:0 14px 30px -10px rgba(196,30,42,0.55);
+    transition:transform .15s, opacity .15s;
+  }
+  .submit-btn:hover{ transform:translateY(-2px); }
+  .submit-hint{ margin-top:12px; font-size:12.5px; color:var(--paper-dim); }
+  .submit-warn{
+    margin-top:14px; color:var(--red-bright); font-size:13px; font-weight:700;
+    opacity:0; transition:opacity .25s; min-height:18px;
+  }
+  .submit-warn.show{ opacity:1; }
+
+  /* ===================== RESULTS ===================== */
+  .result-wrap{ display:none; text-align:center; padding:10px 0 30px; }
+  .result-wrap.show{ display:block; animation:fadeUp .4s ease; }
+
+  .seal{
+    width:128px; height:128px; margin:0 auto 22px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    position:relative;
+  }
+  .seal.pass{ border:3px solid var(--gold); box-shadow:0 0 0 6px rgba(201,162,39,0.12), 0 0 50px rgba(201,162,39,0.25); }
+  .seal.fail{ border:3px solid var(--red-bright); box-shadow:0 0 0 6px rgba(196,30,42,0.12), 0 0 50px rgba(196,30,42,0.25); }
+  .seal .seal-icon{ font-size:42px; }
+  .seal.pass .seal-icon{ color:var(--gold); }
+  .seal.fail .seal-icon{ color:var(--red-bright); }
+
+  .result-title{ font-size:24px; font-weight:900; margin:0 0 6px; }
+  .result-title.pass{ color:var(--gold); }
+  .result-title.fail{ color:var(--red-bright); }
+  .result-sub{ color:var(--paper-dim); font-size:14px; margin:0 0 28px; }
+
+  .score-big{
+    font-family:'JetBrains Mono', monospace; font-weight:800; font-size:54px; line-height:1;
+    margin-bottom:6px;
+  }
+  .score-big.pass{ color:var(--gold); }
+  .score-big.fail{ color:var(--red-bright); }
+  .score-frac{ font-size:16px; color:var(--paper-dim); font-family:'JetBrains Mono'; margin-bottom:28px; }
+
+  .stat-row{
+    display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-bottom:30px;
+  }
+  .stat-box{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:14px 20px; min-width:96px;
+  }
+  .stat-box .num{ font-family:'JetBrains Mono'; font-weight:800; font-size:21px; color:var(--paper); }
+  .stat-box.correct .num{ color:var(--green); }
+  .stat-box.wrong .num{ color:var(--red-bright); }
+  .stat-box .lbl{ font-size:11.5px; color:var(--paper-dim); margin-top:3px; }
+
+  .review-answers{ text-align:right; max-width:600px; margin:0 auto 10px; }
+  .review-item{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:11px 16px; margin-bottom:8px; font-size:13.5px;
+  }
+  .review-item .ri-q{ color:var(--paper-dim); font-family:'JetBrains Mono'; font-size:12.5px; }
+  .review-item .ri-status{ font-weight:800; font-size:13px; }
+  .review-item.correct .ri-status{ color:var(--green); }
+  .review-item.wrong .ri-status{ color:var(--red-bright); }
+
+  .footer-note{
+    text-align:center; color:var(--paper-dim); font-size:11.5px; margin-top:40px; opacity:.7;
+  }
+
+  /* confetti for perfect score */
+  .confetti-piece{
+    position:fixed; top:-20px; z-index:60; pointer-events:none;
+    width:9px; height:14px; opacity:0.9;
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<!-- ===================== GATE ===================== -->
+<div id="gate">
+  <div class="gate-card">
+    <div class="gate-seal">🔒</div>
+    <div class="gate-eyebrow">دخول مقيّد</div>
+    <h1>بوابة الاختبار الإلكتروني</h1>
+    <p class="sub">كلية الألسن — جامعة كفر الشيخ<br>يرجى إدخال كلمة المرور للمتابعة</p>
+    <div class="gate-input-wrap">
+      <input id="gate-pass" type="password" maxlength="10" placeholder="كلمة المرور" autocomplete="off" inputmode="numeric">
+    </div>
+    <button class="gate-btn" onclick="checkPassword()">دخول</button>
+    <div class="gate-error" id="gate-error">كلمة المرور غير صحيحة، حاول مرة أخرى</div>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="app">
+  <header class="top">
+    <div class="top-eyebrow">Facultad de Lenguas — Universidad de Kafr El-Sheikh</div>
+    <h1>كلية الألسن - جامعة كفر الشيخ</h1>
+    <p class="notice">هذا الاختبار خاص بطلاب جامعة كفر الشيخ فقط</p>
+    <div class="instructor"><span class="dot"></span> Eng/ Ahmed Mohamed Nasr</div>
+  </header>
+
+  <main>
+    <!-- MENU -->
+    <div class="panel show" id="panel-menu">
+      <div class="menu">
+        <div class="choice review" onclick="openPanel('review')">
+          <div class="icon">📖</div>
+          <h3>مراجعة سريعة</h3>
+          <p>أهم مفردات الأسرة بالإسبانية مع الترجمة العربية قبل بدء الاختبار</p>
+        </div>
+        <div class="choice exam" id="exam-choice" onclick="tryOpenExam()">
+          <span class="tag">5 دقائق</span>
+          <div class="icon">📝</div>
+          <h3>الاختبار</h3>
+          <p>10 أسئلة — يفتح مرة واحدة فقط، احرص على إنهائه دون مغادرة الصفحة</p>
+        </div>
+      </div>
+      <div class="locked-msg" id="locked-msg">⚠️ لقد قمت بتنفيذ هذا الاختبار من قبل. لا يمكن الدخول إليه مرة أخرى.</div>
+    </div>
+
+    <!-- REVIEW PANEL -->
+    <div class="panel" id="panel-review">
+      <div class="panel-head">
+        <h2>📖 مراجعة سريعة — أفراد الأسرة</h2>
+        <button class="back-btn" onclick="openPanel('menu')">→ رجوع</button>
+      </div>
+      <div class="vocab-list" id="vocab-list"></div>
+    </div>
+
+    <!-- EXAM PANEL -->
+    <div class="panel" id="panel-exam">
+      <div class="exam-bar">
+        <div>
+          <div class="exam-progress-label">الإجابات</div>
+          <div class="exam-progress-num"><span id="answered-count">0</span> / 10</div>
+        </div>
+        <div class="timer" id="timer-box"><span class="pulse"></span><span id="timer-text">05:00</span></div>
+      </div>
+      <div id="questions-wrap"></div>
+      <div class="submit-zone">
+        <button class="submit-btn" onclick="submitExam()">تسليم الاختبار</button>
+        <div class="submit-hint">لن يتم قبول التسليم إلا بعد الإجابة على جميع الأسئلة</div>
+        <div class="submit-warn" id="submit-warn">يرجى الإجابة على جميع الأسئلة قبل التسليم</div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="result-wrap" id="result-wrap">
+      <div class="seal" id="result-seal"><div class="seal-icon" id="result-icon">★</div></div>
+      <h2 class="result-title" id="result-title">ناجح</h2>
+      <p class="result-sub" id="result-sub">أحسنت، لقد اجتزت اختبار اللغة الإسبانية</p>
+      <div class="score-big" id="score-big">10</div>
+      <div class="score-frac" id="score-frac">من 10 درجات</div>
+      <div class="stat-row">
+        <div class="stat-box correct"><div class="num" id="stat-correct">0</div><div class="lbl">إجابات صحيحة</div></div>
+        <div class="stat-box wrong"><div class="num" id="stat-wrong">0</div><div class="lbl">إجابات خاطئة</div></div>
+        <div class="stat-box"><div class="num" id="stat-time">00:00</div><div class="lbl">الوقت المستغرق</div></div>
+      </div>
+      <div class="review-answers" id="review-answers"></div>
+      <p class="footer-note">كلية الألسن - جامعة كفر الشيخ &nbsp;|&nbsp; Eng/ Ahmed Mohamed Nasr</p>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ============== CONFIG ============== */
+const SITE_PASSWORD = "30";
+const EXAM_DURATION_SECONDS = 5 * 60; // 5 minutes
+const STORAGE_KEY = "kfs_spanish_exam_taken_v1";
+
+const vocab = [
+  {es:"Mi abuelo", ar:"جدي"},
+  {es:"Hermana", ar:"أخت"},
+  {es:"Tía", ar:"خالة / عمة"},
+  {es:"Padres", ar:"الوالدان"},
+  {es:"Primo", ar:"ابن العم / ابن الخال"},
+  {es:"Abuela", ar:"جدتي"},
+  {es:"Padres", ar:"الوالدان"},
+  {es:"Padre", ar:"الأب"},
+  {es:"Hermanos", ar:"الإخوة / الأشقاء"},
+  {es:"Tío", ar:"العم / الخال"},
+];
+
+const questions = [
+  {q:"María es la ______ de Ana.", opts:["padre","madre","hijo"], correct:1},
+  {q:"Los padres de mi padre son mis ______.", opts:["hermanos","abuelos","primos"], correct:1},
+  {q:"Mi hermano es el ______ de mis padres.", opts:["hijo","abuelo","tío"], correct:0},
+  {q:"La hermana de mi madre es mi ______.", opts:["tía","prima","abuela"], correct:0},
+  {q:"El hermano de mi padre es mi ______.", opts:["primo","tío","abuelo"], correct:1},
+  {q:"La hija de mis tíos es mi ______.", opts:["hermana","prima","madre"], correct:1},
+  {q:"Mi ______ cocina muy bien. Es la madre de mi madre.", opts:["abuela","hermana","hija"], correct:0},
+  {q:"Pedro y Luis son mis ______.", opts:["hermanas","hermanos","primas"], correct:1},
+  {q:"El bebé es muy pequeño. Ahora ______.", opts:["duerme","estudia","trabaja"], correct:0},
+  {q:"Mi padre y mi madre son mis ______.", opts:["abuelos","padres","primos"], correct:1},
+];
+
+let answers = new Array(questions.length).fill(null);
+let timeLeft = EXAM_DURATION_SECONDS;
+let timerInterval = null;
+let examStartTime = null;
+let examFinished = false;
+
+/* ============== GATE ============== */
+function checkPassword(){
+  const val = document.getElementById('gate-pass').value.trim();
+  const err = document.getElementById('gate-error');
+  if(val === SITE_PASSWORD){
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('app').classList.add('show');
+    initApp();
+  } else {
+    err.classList.add('show');
+    const card = document.querySelector('.gate-card');
+    card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+  }
+}
+document.getElementById('gate-pass').addEventListener('keydown', e=>{
+  if(e.key === 'Enter') checkPassword();
+});
+
+/* ============== INIT ============== */
+function initApp(){
+  renderVocab();
+  renderQuestions();
+  checkExamLock();
+}
+
+function renderVocab(){
+  const wrap = document.getElementById('vocab-list');
+  wrap.innerHTML = vocab.map(v => `
+    <div class="vocab-card">
+      <div class="vocab-row">
+        <span class="vocab-es">${v.es}</span>
+        <span class="vocab-divider">→</span>
+        <span class="vocab-ar">${v.ar}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderQuestions(){
+  const wrap = document.getElementById('questions-wrap');
+  const letters = ['A','B','C'];
+  wrap.innerHTML = questions.map((q,i)=>`
+    <div class="q-card">
+      <div class="q-head">
+        <div class="q-num">${i+1}</div>
+        <div class="q-text">${q.q}</div>
+      </div>
+      <div class="options">
+        ${q.opts.map((opt,j)=>`
+          <label class="opt" id="opt-${i}-${j}" onclick="selectAnswer(${i},${j})">
+            <input type="radio" name="q${i}" value="${j}">
+            <span class="opt-letter">${letters[j]})</span>
+            <span class="opt-text">${opt}</span>
+          </label>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectAnswer(qIndex, optIndex){
+  answers[qIndex] = optIndex;
+  for(let j=0;j<3;j++){
+    const el = document.getElementById(`opt-${qIndex}-${j}`);
+    if(el){
+      el.classList.toggle('selected', j === optIndex);
+      const radio = el.querySelector('input');
+      radio.checked = (j === optIndex);
+    }
+  }
+  updateAnsweredCount();
+}
+
+function updateAnsweredCount(){
+  const c = answers.filter(a => a !== null).length;
+  document.getElementById('answered-count').textContent = c;
+}
+
+/* ============== NAVIGATION ============== */
+function openPanel(name){
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
+  document.getElementById('panel-' + name).classList.add('show');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function checkExamLock(){
+  const taken = localStorage.getItem(STORAGE_KEY);
+  if(taken){
+    document.getElementById('exam-choice').classList.add('locked');
+    document.getElementById('locked-msg').classList.add('show');
+  }
+}
+
+function tryOpenExam(){
+  const taken = localStorage.getItem(STORAGE_KEY);
+  if(taken){
+    document.getElementById('locked-msg').classList.add('show');
+    return;
+  }
+  // lock immediately on entry — opening counts as the one attempt
+  localStorage.setItem(STORAGE_KEY, 'in_progress');
+  document.getElementById('exam-choice').classList.add('locked');
+  openPanel('exam');
+  startTimer();
+}
+
+/* ============== TIMER ============== */
+function startTimer(){
+  examStartTime = Date.now();
+  timeLeft = EXAM_DURATION_SECONDS;
+  updateTimerDisplay();
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    updateTimerDisplay();
+    if(timeLeft <= 0){
+      clearInterval(timerInterval);
+      forceSubmit();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay(){
+  const m = Math.floor(timeLeft / 60).toString().padStart(2,'0');
+  const s = (timeLeft % 60).toString().padStart(2,'0');
+  document.getElementById('timer-text').textContent = `${m}:${s}`;
+  const box = document.getElementById('timer-box');
+  if(timeLeft <= 30){ box.classList.add('warn'); }
+}
+
+/* ============== SUBMIT ============== */
+function submitExam(){
+  const unanswered = answers.filter(a => a === null).length;
+  if(unanswered > 0){
+    const warn = document.getElementById('submit-warn');
+    warn.textContent = `لا يمكن التسليم — تبقّى ${unanswered} سؤال بدون إجابة`;
+    warn.classList.add('show');
+    return;
+  }
+  finishExam(false);
+}
+
+function forceSubmit(){
+  finishExam(true);
+}
+
+function finishExam(timeExpired){
+  if(examFinished) return;
+  examFinished = true;
+  clearInterval(timerInterval);
+  localStorage.setItem(STORAGE_KEY, 'completed');
+
+  const elapsed = EXAM_DURATION_SECONDS - timeLeft;
+  let correctCount = 0;
+  const reviewHTML = questions.map((q,i)=>{
+    const isCorrect = answers[i] === q.correct;
+    if(isCorrect) correctCount++;
+    return `<div class="review-item ${isCorrect ? 'correct':'wrong'}">
+      <span class="ri-q">السؤال ${i+1}</span>
+      <span class="ri-status">${isCorrect ? '✓ صحيحة' : '✗ خاطئة'}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('review-answers').innerHTML = reviewHTML;
+  const total = questions.length;
+  const wrongCount = total - correctCount;
+  const isPass = correctCount >= Math.ceil(total * 0.5); // pass mark: 50%+
+  const isPerfect = correctCount === total;
+
+  document.getElementById('stat-correct').textContent = correctCount;
+  document.getElementById('stat-wrong').textContent = wrongCount;
+  const em = Math.floor(elapsed/60).toString().padStart(2,'0');
+  const es = (elapsed%60).toString().padStart(2,'0');
+  document.getElementById('stat-time').textContent = `${em}:${es}`;
+
+  document.getElementById('score-big').textContent = correctCount;
+  document.getElementById('score-big').className = 'score-big ' + (isPass ? 'pass':'fail');
+  document.getElementById('score-frac').textContent = `من ${total} درجات`;
+
+  const seal = document.getElementById('result-seal');
+  const icon = document.getElementById('result-icon');
+  const title = document.getElementById('result-title');
+  const sub = document.getElementById('result-sub');
+
+  if(isPerfect){
+    seal.className = 'seal pass';
+    icon.textContent = '🏆';
+    title.className = 'result-title pass';
+    title.textContent = 'الدرجة النهائية! ممتاز';
+    sub.textContent = 'إنجاز رائع — إجابة جميع الأسئلة بشكل صحيح. ¡Excelente trabajo!';
+    launchConfetti();
+  } else if(isPass){
+    seal.className = 'seal pass';
+    icon.textContent = '✓';
+    title.className = 'result-title pass';
+    title.textContent = 'ناجح';
+    sub.textContent = timeExpired ? 'انتهى الوقت وتم تسليم إجاباتك تلقائيًا — لقد اجتزت الاختبار' : 'أحسنت، لقد اجتزت اختبار اللغة الإسبانية';
+  } else {
+    seal.className = 'seal fail';
+    icon.textContent = '✗';
+    title.className = 'result-title fail';
+    title.textContent = 'راسب';
+    sub.textContent = timeExpired ? 'انتهى الوقت المحدد قبل إكمال الإجابات بشكل صحيح' : 'للأسف لم تحقق الحد الأدنى للنجاح، راجع المفردات جيدًا';
+  }
+
+  openPanel('hidden');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
+  document.getElementById('result-wrap').classList.add('show');
+  window.scrollTo({top:0, behavior:'smooth'});
+
+  // hide exam choice entirely from menu logic (already locked); ensure menu reflects completion if user could go back (they can't, no nav shown)
+}
+
+function launchConfetti(){
+  const colors = ['#c41e2a','#c9a227','#f5f3ee','#e8333f'];
+  for(let i=0;i<60;i++){
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random()*100 + 'vw';
+    piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+    piece.style.transform = `rotate(${Math.random()*360}deg)`;
+    piece.style.animation = `confettiFall ${2.2 + Math.random()*1.5}s linear forwards`;
+    piece.style.animationDelay = (Math.random()*0.6) + 's';
+    document.body.appendChild(piece);
+    setTimeout(()=>piece.remove(), 4500);
+  }
+}
+const styleSheet = document.createElement('style');
+styleSheet.textContent = `@keyframes confettiFall{
+  to{ transform:translateY(105vh) rotate(540deg); opacity:0.3; }
+}`;
+document.head.appendChild(styleSheet);
+
+/* Prevent leaving mid-exam from accidentally losing lock state is already handled via localStorage set on open */
+</script>
+</body>
+</html>
